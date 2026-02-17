@@ -45,7 +45,7 @@ function [c_ineq, ceq] = constraints_fast(opt_vars, robot)
     
     % 2. 几何空间约束 (球面 + 地板)
     % --- 参数定义 ---
-    Sphere_Center = [0, 0, 0]; % 球心
+    Sphere_Center = [0, 0, 0.4]; % 球心
     Sphere_Radius = 0.30;          % 球半径 (禁区)
     Z_floor_min   = 0.10;          % 最低高度限制
     R_work_max    = 1.5;          % 最大臂展 (防止奇异)
