@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-1-g15f4949  Build Version: 1.6.7594.29634
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="IRB2600_20_165tool">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="-0.081553 0.00029727 0.09395"
+        rpy="0 0 0" />
+      <mass
+        value="67.118" />
+      <inertia
+        ixx="0.67011"
+        ixy="0.0051385"
+        ixz="0.03617"
+        iyy="1.3115"
+        iyz="0.00068689"
+        izz="1.6939" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="Link1">
+    <inertial>
+      <origin
+        xyz="0.040957 0.01196 0.15626"
+        rpy="0 0 0" />
+      <mass
+        value="70.97" />
+      <inertia
+        ixx="0.97118"
+        ixy="-0.054367"
+        ixz="-0.10214"
+        iyy="1.5187"
+        iyz="-0.033182"
+        izz="1.3949" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/Link1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.89804 0.91765 0.92941 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/Link1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint1"
+    type="revolute">
+    <origin
+      xyz="0 0 0.2319"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Link1" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.1416"
+      upper="3.1416"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="Link2">
+    <inertial>
+      <origin
+        xyz="0.31257 -0.00014477 0.040618"
+        rpy="0 0 0" />
+      <mass
+        value="34.418" />
+      <inertia
+        ixx="0.10973"
+        ixy="-0.00073864"
+        ixz="-0.03111"
+        iyy="1.5523"
+        iyz="9.3805E-06"
+        izz="1.5986" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/Link2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.89804 0.91765 0.92941 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/Link2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint2"
+    type="revolute">
+    <origin
+      xyz="0.15 -0.13 0.2131"
+      rpy="1.5708 -1.5708 0" />
+    <parent
+      link="Link1" />
+    <child
+      link="Link2" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-1.6581"
+      upper="2.7053"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="Link3">
+    <inertial>
+      <origin
+        xyz="0.044092 -0.074517 0.16398"
+        rpy="0 0 0" />
+      <mass
+        value="50.939" />
+      <inertia
+        ixx="0.38515"
+        ixy="0.025208"
+        ixz="0.010546"
+        iyy="0.45068"
+        iyz="-0.012586"
+        izz="0.52463" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/Link3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.29804 0.29804 0.29804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/Link3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint3"
+    type="revolute">
+    <origin
+      xyz="0.7 0 0.02"
+      rpy="3.1416 0 -1.5708" />
+    <parent
+      link="Link2" />
+    <child
+      link="Link3" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-3.1416"
+      upper="1.309"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="Link4">
+    <inertial>
+      <origin
+        xyz="-0.00031877 0.0011883 0.31281"
+        rpy="0 0 0" />
+      <mass
+        value="16.809" />
+      <inertia
+        ixx="0.48409"
+        ixy="-4.8266E-05"
+        ixz="0.00039484"
+        iyy="0.47486"
+        iyz="-0.0039674"
+        izz="0.040069" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/Link4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.89804 0.91765 0.92941 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/Link4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint4"
+    type="revolute">
+    <origin
+      xyz="0.2875 -0.115 0.15"
+      rpy="1.5708 0 1.5708" />
+    <parent
+      link="Link3" />
+    <child
+      link="Link4" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-6.9813"
+      upper="6.9813"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="Link5">
+    <inertial>
+      <origin
+        xyz="0.000234895745177544 -0.000892715425811375 -2.28336466855059E-05"
+        rpy="0 0 0" />
+      <mass
+        value="2.91069354674251" />
+      <inertia
+        ixx="0.00245542613032361"
+        ixy="-4.77083924476635E-05"
+        ixz="2.52243517351697E-06"
+        iyy="0.00269397893986612"
+        iyz="2.15888939115419E-06"
+        izz="0.00427827262151509" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/Link5.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.650980392156863 0.619607843137255 0.588235294117647 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/Link5.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint5"
+    type="revolute">
+    <origin
+      xyz="0 0 0.5075"
+      rpy="1.5708 -1.5708 0" />
+    <parent
+      link="Link4" />
+    <child
+      link="Link5" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-2.0944"
+      upper="2.0944"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="Link6">
+    <inertial>
+      <origin
+        xyz="0.000207691133252697 3.52725866576695E-05 0.07227755659038"
+        rpy="0 0 0" />
+      <mass
+        value="0.384244886997471" />
+      <inertia
+        ixx="0.000110612424488288"
+        ixy="1.37324660948257E-07"
+        ixz="-5.48240260545613E-07"
+        iyy="0.000108958025805978"
+        iyz="-1.73475945763489E-07"
+        izz="0.000151553616120014" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/Link6.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.650980392156863 0.619607843137255 0.588235294117647 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/Link6.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint6"
+    type="revolute">
+    <origin
+      xyz="0 0 0"
+      rpy="1.5708 0 1.5708" />
+    <parent
+      link="Link5" />
+    <child
+      link="Link6" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-6.9813"
+      upper="6.9813"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="tool">
+    <inertial>
+      <origin
+        xyz="0 1.32652877429336E-18 -0.0936363636363635"
+        rpy="0 0 0" />
+      <mass
+        value="0.311708823089179" />
+      <inertia
+        ixx="0.000662982340458892"
+        ixy="-2.12314226604298E-36"
+        ixz="-9.94811152642475E-22"
+        iyy="0.000662982340458892"
+        iyz="-5.77214746027776E-34"
+        izz="6.65923394781429E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/tool.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.686274509803922 0.658823529411765 0.63921568627451 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://IRB2600_20_165tool/meshes/tool.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="x"
+    type="fixed">
+    <origin
+      xyz="0 0 0.225"
+      rpy="0 0 0" />
+    <parent
+      link="Link6" />
+    <child
+      link="tool" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+</robot>

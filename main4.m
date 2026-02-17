@@ -7,36 +7,32 @@ color_3=[219 249 244]/255;
 color_4=[54 195 201]/255;
 color_5=[0 70 222]/255;
 %% 建立机器人DH参数，初始姿态为竖直
-% L(1)=Link('d',0.18,'a',0.000,'alpha',0 ,'offset',0   ,'modified');
-% L(2)=Link('d',0.000,'a',0.000,'alpha',-pi/2    ,'offset',0   ,'modified');
-% L(3)=Link('d',0.42,'a',0.000,'alpha',pi/2   ,'offset',pi/2,'modified');
-% L(4)=Link('d',0.000,'a',0.036,'alpha',pi/2 ,'offset',0    ,'modified');
-% L(5)=Link('d',0.4,'a',-0.036,'alpha',-pi/2,'offset',0    ,'modified');
-% L(6)=Link('d',0.000,'a',0.00,'alpha',pi/2    ,'offset',0   ,'modified');
-% %L(7)=Link('d',0.07,'a',0.00,'alpha',-pi/2    ,'offset',0   ,'modified');
-L(1)=Link('d',0.495,'a',0.000,'alpha', 0 ,'offset',0  ,'modified');
-L(2)=Link('d',0.00,'a',0.175,'alpha', -pi/2  ,'offset',-pi/2   ,'modified');
-L(3)=Link('d',0.00,'a',0.9,'alpha', 0 ,'offset',0 ,'modified');
-L(4)=Link('d',0.96,'a',0.175,'alpha', -pi/2 ,'offset',0    ,'modified');
-L(5)=Link('d',0.00,'a',0.00,'alpha', pi/2,'offset',-pi    ,'modified');
-L(6)=Link('d',0.135,'a',0.00,'alpha', pi/2    ,'offset',0   ,'modified');
+% L(1)=Link('d',0.495,'a',0.000,'alpha', 0 ,'offset',0  ,'modified');
+% L(2)=Link('d',0.00,'a',0.175,'alpha', -pi/2  ,'offset',-pi/2   ,'modified');
+% L(3)=Link('d',0.00,'a',0.9,'alpha', 0 ,'offset',0 ,'modified');
+% L(4)=Link('d',0.96,'a',0.175,'alpha', -pi/2 ,'offset',0    ,'modified');
+% L(5)=Link('d',0.00,'a',0.00,'alpha', pi/2,'offset',-pi    ,'modified');
+% L(6)=Link('d',0.135,'a',0.00,'alpha', pi/2    ,'offset',0   ,'modified');
+% % 设置关节限位
+% L(1).qlim=[-pi       pi];
+% L(2).qlim=[-pi/2   5*pi/6];
+% L(3).qlim=[-pi     5*pi/12];
+% L(4).qlim=[-pi       pi];
+% L(5).qlim=[-2*pi/3 2*pi/3];
+% L(6).qlim=[-pi       pi];
 
-% 设置关节限位
-L(1).qlim=[-pi       pi];
-L(2).qlim=[-pi/2   5*pi/6];
-L(3).qlim=[-pi     5*pi/12];
-L(4).qlim=[-pi       pi];
-L(5).qlim=[-2*pi/3 2*pi/3];
-L(6).qlim=[-pi       pi];
-
-% 设置关节限位
-% L(1).qlim=[-pi pi];
-% L(2).qlim=[-pi pi];
-% L(3).qlim=[-pi pi];
-% L(4).qlim=[-pi pi];
-% L(5).qlim=[-pi pi];
-% L(6).qlim=[-pi pi];
-%L(7).qlim=[-pi pi];
+L(1)=Link('d',0.445,'a',0.000,  'alpha', 0 ,      'offset',0  ,'modified');
+L(2)=Link('d',0.00,'a',0.150,   'alpha', -pi/2  , 'offset',-pi/2   ,'modified');
+L(3)=Link('d',0.00,'a',-0.7,    'alpha', 0 ,      'offset',0 ,'modified');
+L(4)=Link('d',0.795,'a',-0.115, 'alpha', pi/2 ,  'offset',0    ,'modified');
+L(5)=Link('d',0.00,'a',0.00,    'alpha', -pi/2,    'offset',-pi    ,'modified');
+L(6)=Link('d',0.85,'a',0.00,    'alpha', pi/2,    'offset',0   ,'modified');
+L(1).qlim = deg2rad([-180, 180]);
+L(2).qlim = deg2rad([-95, 155]); 
+L(3).qlim = deg2rad([-180, 75]);
+L(4).qlim = deg2rad([-400, 400]);
+L(5).qlim = deg2rad([-120, 120]);
+L(6).qlim = deg2rad([-400, 400]);
 
 % 设置动力学参数
 % 质量

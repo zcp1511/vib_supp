@@ -117,7 +117,7 @@ fprintf('开始构建残差学习模型...\n');
 % -------------------------------------------------------------------------
 % 1. 数据预处理与特征工程（增强版）
 % -------------------------------------------------------------------------
-% 增强特征设计：包含位置、速度、加速度、力矩等信息
+% 增强特征设计：包含位置、速度、加速度、力矩等信息（tanh项改为摩擦分支）
 X_mlp_raw = [q_all, qd_all, qdd_all, TAU_rigid_mat, abs(qd_all)]; % [N x 30]
 
 % 标准化处理 (对神经网络收敛至关重要)
@@ -135,10 +135,13 @@ layers = [
     featureInputLayer(30, 'Name', 'input')
     fullyConnectedLayer(128, 'Name', 'fc1')  % 增加到128
     tanhLayer('Name', 'act1')
+    dropoutLayer(0.1, 'Name', 'drop1')
     fullyConnectedLayer(128, 'Name', 'fc2')
     tanhLayer('Name', 'act2')
+    dropoutLayer(0.1, 'Name', 'drop2')
     fullyConnectedLayer(64, 'Name', 'fc3')   % 新增第3层
     tanhLayer('Name', 'act3')
+    dropoutLayer(0.1, 'Name', 'drop3')
     fullyConnectedLayer(6, 'Name', 'res_out')
 ];
 net = dlnetwork(layers);
@@ -152,15 +155,24 @@ avgG_fric = []; avgG_sq_fric = [];
 numEpochs = 200;
 miniBatchSize = 256;
 learnRate = 0.001;  % 降低学习率，因为只训练网络
-lambda_reg = 1e-4;   % 权重衰减系数（对网络权重做L2正则）
+lambda_reg = 1e-4;   % L2 weight decay
 lambda_physics = 0.5; % 物理约束权重（摩擦耗散性）
 lambda_speed = 1.0;   % 速度加权系数（低速区域权重更高）
 phys_speed_scale = 0.2; % 物理约束速度尺度，越小越强调低速段
 
+val_ratio = 0.2;
+rng(0);
+idx_all = randperm(num_samples);
+num_val = max(1, round(val_ratio * num_samples));
+idx_val = idx_all(1:num_val);
+idx_train = idx_all(num_val+1:end);
+num_train = numel(idx_train);
+miniBatchSize = min(miniBatchSize, num_train);
+
 % Adam 优化器变量初始化
 avgG_net = []; avgG_sq_net = [];
 
-numIterationsPerEpoch = floor(num_samples / miniBatchSize);
+numIterationsPerEpoch = max(1, floor(num_train / miniBatchSize));
 iteration = 0;
 
 % 绘图监控
@@ -175,10 +187,17 @@ start_time = tic;
 % -------------------------------------------------------------------------
 fprintf('开始训练残差网络 (Epochs: %d, Batch: %d)...\n', numEpochs, miniBatchSize);
 
+bestValLoss = inf;
+best_net = net;
+best_fric_scale = fric_scale;
+patience = 20;
+min_delta = 1e-4;
+noImprove = 0;
+
 for epoch = 1:numEpochs
 
     % 打乱数据索引
-    idx = randperm(num_samples);
+    idx = idx_train(randperm(num_train));
 
     for i = 1:numIterationsPerEpoch
         iteration = iteration + 1;
@@ -221,7 +240,32 @@ for epoch = 1:numEpochs
             drawnow limitrate;
         end
     end
+
+    % Validation loss (no gradients)
+    X_val = dlarray(X_mlp_norm(idx_val, :)', 'CB');
+    qd_val = dlarray(qd_all(idx_val, :)', 'CB');
+    rows_val = (idx_val - 1) * numb_link + (1:numb_link)';
+    TAU_residual_val = dlarray(TAU_residual(rows_val(:)));
+    [val_loss, val_mse, val_phys] = dlfeval(@residual_model_loss_only, net, fric_scale, X_val, TAU_residual_val, qd_val, ...
+        lambda_reg, lambda_physics, lambda_speed, phys_speed_scale);
+    val_loss = extractdata(val_loss);
+    if val_loss < (bestValLoss - min_delta)
+        bestValLoss = val_loss;
+        best_net = net;
+        best_fric_scale = fric_scale;
+        noImprove = 0;
+    else
+        noImprove = noImprove + 1;
+    end
+    fprintf('Epoch %d | ValLoss: %.4f | noImprove: %d\n', epoch, val_loss, noImprove);
+    if noImprove >= patience
+        fprintf('Early stopping at epoch %d. Best ValLoss: %.4f\n', epoch, bestValLoss);
+        break;
+    end
 end
+
+net = best_net;
+fric_scale = best_fric_scale;
 
 fprintf('训练完成! 耗时: %.2f 秒\n', toc(start_time));
 
@@ -378,5 +422,34 @@ function [grad_net, grad_fric, loss_total, loss_mse, loss_physics] = residual_mo
 
     % 8. 计算梯度
     [grad_net, grad_fric] = dlgradient(loss_total, net.Learnables, fric_scale);
+end
+
+function [loss_total, loss_mse, loss_physics] = residual_model_loss_only(net, fric_scale, X_mlp, Residual_true, qd_batch, lambda_reg, lambda_phys, lambda_speed, phys_speed_scale)
+    Res_out_mat = predict(net, X_mlp);
+    fric_mat = fric_scale .* tanh(100 * qd_batch);
+    Res_total_mat = Res_out_mat + fric_mat;
+    Res_out_vec = reshape(Res_total_mat, [], 1);
+
+    loss_mse_basic = mean((Res_out_vec - Residual_true).^2, 'all');
+    qd_vec = reshape(qd_batch, [], 1);
+    speed_weight = 1 + (2 * lambda_speed) * exp(-abs(qd_vec)/0.1);
+    loss_mse_weighted = mean(speed_weight .* (Res_out_vec - Residual_true).^2);
+    loss_mse = 0.5 * loss_mse_basic + 0.5 * loss_mse_weighted;
+
+    fric_vec = reshape(fric_mat, [], 1);
+    power_dissipation = fric_vec .* qd_vec;
+    positive_power = max(power_dissipation, 0);
+    speed_gate = exp(-abs(qd_vec) / phys_speed_scale);
+    loss_physics = mean((speed_gate .* positive_power).^2);
+
+    learnables = net.Learnables;
+    l2_sum = 0; weight_count = 0;
+    for k = 1:size(learnables, 1)
+        value = learnables.Value{k};
+        l2_sum = l2_sum + sum(value.^2, 'all');
+        weight_count = weight_count + numel(value);
+    end
+    loss_reg = l2_sum / max(1, weight_count);
+    loss_total = loss_mse + lambda_phys * loss_physics + lambda_reg * loss_reg;
 end
 %%

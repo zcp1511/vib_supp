@@ -1,0 +1,118 @@
+% Sim_init.m - Initialize parameters for Simulink blocks (MDH-based).
+% Run this script once before simulation.
+
+%% ---------- Robot MDH (4x6) ----------
+% rbt rows: [d; a; alpha; offset]
+rbt_id = [ ...
+    0.00, 0.00, 0.00, 0.96, 0.00, 0.135; ...
+    0.00, 0.175, 0.90, 0.175, 0.00, 0.00; ...
+    0.00, -pi/2, 0.00, -pi/2, pi/2,  pi/2; ...
+    0.00, -pi/2, 0.00, 0.00, -pi,  0.00 ];
+
+rbt_urdf= [ ...
+    0.495, 0.00, 0.00, 0.96, 0.00, 0.135; ...
+    0.000, 0.175, 0.90, 0.175, 0.00, 0.00; ...
+    0.00, -pi/2, 0.00, -pi/2, pi/2,  pi/2; ...
+    0.00, -pi/2, 0.00, 0.00, -pi,  0.00 ];
+
+use_urdf = true;
+if use_urdf
+    rbt = rbt_urdf;
+else
+    rbt = rbt_id;
+end
+
+%% ---------- Trajectory ----------
+traj = struct();
+traj.t0 = 0.0;
+traj.tf = 5.0;
+traj.x0 = [1.27; 0; 1.57; pi; -pi/2; pi];
+traj.x1 = [1.1; 0.2; 1.57; pi; -pi/2; pi];
+traj.use_rpy = true;
+
+%% ---------- Admittance ----------
+adm = struct();
+adm.Md = diag([2 2 2 0.2 0.2 0.2]);
+adm.Dd = diag([80 80 80 5 5 5]);
+adm.Kd = diag([200 200 200 10 10 10]);
+adm.sat_e = [0.05 0.05 0.05 0.3 0.3 0.3]';
+adm.sat_edot = [0.2 0.2 0.2 1 1 1]';
+
+%% ---------- Kinematics ----------
+kin = struct();
+kin.lambda = 1e-3;
+kin.max_iter = 20;
+kin.tol = 1e-4;
+kin.step_max = 0.2;
+kin.use_rpy = false;
+kin.rbt = rbt;
+
+%% ---------- GMO ----------
+gmo = struct();
+gmo.Ko = 50 * ones(6,1);
+gmo.use_c_transpose = false;
+gmo.cT_eps = 1e-4;
+gmo.integrator_limit = 1e6;
+gmo.use_pinn = false;
+gmo.qdd_alpha = 0.9;
+
+%% ---------- Force mapping ----------
+fm = struct();
+fm.deadzone = 1.0 * ones(6,1);
+fm.use_lpf = true;
+fm.lpf_cutoff = 20.0;
+fm.map_lambda = 1e-3;
+fm.rbt = rbt;
+
+%% ---------- Dynamic model ----------
+model = struct();
+model.n = 6;
+model.rbt = rbt;
+model.fric_kk = 100;
+model.use_pinn = false;
+
+% Load base parameter mapping and identified parameters if available
+if exist('rbt_baseQR.mat', 'file') == 2
+    baseQR = load('rbt_baseQR.mat');
+    E = baseQR.rbt_baseQR.permutationMatrix;
+    bb = baseQR.rbt_baseQR.numberOfBaseParameters;
+    model.E1 = E(:, 1:bb);
+else
+    warning('Sim_init:MissingFile', 'rbt_baseQR.mat not found; model.E1 set empty.');
+    model.E1 = [];
+    E = [];
+    bb = 0;
+end
+
+if exist('rbt_PA_ID.mat', 'file') == 2
+    paID = load('rbt_PA_ID.mat');
+    if isfield(paID.rbt_PA_ID, 'PARobust')
+        model.PA_base = paID.rbt_PA_ID.PARobust;
+    elseif isfield(paID.rbt_PA_ID, 'PALS')
+        model.PA_base = paID.rbt_PA_ID.PALS;
+    else
+        warning('Sim_init:MissingParam', 'PARobust/PALS not found; model.PA_base empty.');
+        model.PA_base = [];
+    end
+else
+    warning('Sim_init:MissingFile', 'rbt_PA_ID.mat not found; model.PA_base empty.');
+    model.PA_base = [];
+end
+
+% Recover friction if beta exists
+model.fric_viscous = zeros(model.n,1);
+model.fric_coulomb = zeros(model.n,1);
+if exist('baseQR', 'var') && isfield(baseQR.rbt_baseQR, 'beta') && ~isempty(model.PA_base)
+    beta = baseQR.rbt_baseQR.beta;
+    B = [eye(bb), beta];
+    PA_perm = B' * ((B * B') \ model.PA_base);
+    PA_full = E * PA_perm;
+    num_standard = size(PA_full, 1);
+    num_fric = 2 * model.n;
+    if num_standard >= num_fric
+        model.fric_viscous = PA_full(num_standard - num_fric + 1 : num_standard - model.n);
+        model.fric_coulomb = PA_full(num_standard - model.n + 1 : num_standard);
+    end
+else
+    warning('Sim_init:MissingBeta', 'rbt_baseQR.beta missing; friction set to zeros.');
+end

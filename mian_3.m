@@ -7,26 +7,32 @@ color_3=[219 249 244]/255;
 color_4=[54 195 201]/255;
 color_5=[0 70 222]/255;
 %% 建立机器人DH参数，初始姿态为竖直
-L(1)=Link('d',0.00,'a',0.00,'alpha', 0 ,'offset',0  ,'modified');
-L(2)=Link('d',0.00,'a',0.175,'alpha', -pi/2  ,'offset',-pi/2   ,'modified');
-L(3)=Link('d',0.00,'a',0.9,'alpha', 0 ,'offset',0 ,'modified');
-L(4)=Link('d',0.96,'a',0.175,'alpha', -pi/2 ,'offset',0    ,'modified');
-L(5)=Link('d',0.00,'a',0.00,'alpha', pi/2,'offset',-pi    ,'modified');
-L(6)=Link('d',0.135,'a',0.00,'alpha', pi/2    ,'offset',0   ,'modified');
-
-% 设置关节限位
-% L(1).qlim=[-pi       pi];
-% L(2).qlim=[-pi/2   5*pi/6];
-% L(3).qlim=[-pi     5*pi/12];
-% L(4).qlim=[-pi       pi];
-% L(5).qlim=[-2*pi/3 2*pi/3];
-% L(6).qlim=[-pi       pi];
+% L(1)=Link('d',0.00,'a',0.00,'alpha', 0 ,'offset',0  ,'modified');
+% L(2)=Link('d',0.00,'a',0.175,'alpha', -pi/2  ,'offset',-pi/2   ,'modified');
+% L(3)=Link('d',0.00,'a',0.9,'alpha', 0 ,'offset',0 ,'modified');
+% L(4)=Link('d',0.96,'a',0.175,'alpha', -pi/2 ,'offset',0    ,'modified');
+% L(5)=Link('d',0.00,'a',0.00,'alpha', pi/2,'offset',-pi    ,'modified');
+% L(6)=Link('d',0.135,'a',0.00,'alpha', pi/2    ,'offset',0   ,'modified');
+% 
+% L(1).qlim = deg2rad([-180, 180]);
+% L(2).qlim = deg2rad([-90, 150]); 
+% L(3).qlim = deg2rad([-180, 75]);
+% L(4).qlim = deg2rad([-400, 400]);
+% L(5).qlim = deg2rad([-125, 120]);
+% L(6).qlim = deg2rad([-400, 400]);
+L(1)=Link('d',0.445,'a',0.000,  'alpha', 0 ,      'offset',0  ,'modified');
+L(2)=Link('d',0.00,'a',0.150,   'alpha', -pi/2  , 'offset',pi/2   ,'modified');
+L(3)=Link('d',0.00,'a',-0.7,    'alpha', 0 ,      'offset',0 ,'modified');
+L(4)=Link('d',0.795,'a',-0.115, 'alpha', pi/2 ,  'offset',0    ,'modified');
+L(5)=Link('d',0.00,'a',0.00,    'alpha', -pi/2,    'offset',0    ,'modified');
+L(6)=Link('d',0.085,'a',0.00,    'alpha', pi/2,    'offset',0   ,'modified');
 L(1).qlim = deg2rad([-180, 180]);
-L(2).qlim = deg2rad([-90, 150]); 
+L(2).qlim = deg2rad([-95, 155]); 
 L(3).qlim = deg2rad([-180, 75]);
 L(4).qlim = deg2rad([-400, 400]);
-L(5).qlim = deg2rad([-125, 120]);
+L(5).qlim = deg2rad([-120, 120]);
 L(6).qlim = deg2rad([-400, 400]);
+
 % 设置动力学参数
 % Link 1
 L(1).m = 120; 
@@ -74,35 +80,6 @@ for i=1:6
     L(i).Jm = 0; 
     L(i).G = 1; 
 end
-% L(1).m = 120; L(2).m = 130; L(3).m = 100;
-% L(4).m = 50; L(5).m = 20; L(6).m = 5;
-% %L(7).m = 0.204;
-% 
-% % 惯性张量
-% L(1).I = [0.003712 0 0; 0 0.003371 0.0; 0 0.0 0.001273];
-% L(2).I = [0.001544 0.0 0; 0.0 0.000431 0; 0 0 0.00159];
-% L(3).I = [0.01256 0 0; 0 0.01252 0; 0 0 0.001381];
-% L(4).I = [0.000905 0 0; 0 0.000468 0; 0 0.0 0.001108];
-% L(5).I = [0.0067 0 0; 0 0.006688 0.0; 0 0.0 0.000658];
-% L(6).I = [0.000157 0 0; 0 0.0001 0; 0 0 0.000185];
-% %L(7).I = [0.000069 0 0; 0 0.000069 0; 0 0 0.000125];
-% 
-% % 质心距坐标系的距离
-% L(1).r=[0;0.0;-0.0759];
-% L(2).r=[0.0;-0.042;0.0];
-% L(3).r=[0.0051;0.0;0.1273];
-% L(4).r=[-0.021;-0.03646;0];
-% L(5).r=[0;0;-0.1683];
-% L(6).r=[0;-0.01126;0];
-%L(7).r=[0;0;-0.01];
-% 
-% % 粘滞摩擦
-% L(1).B = 0.9; L(2).B = 0.9; L(3).B = 0.9;
-% L(4).B = 0.9; L(5).B = 0.9; L(6).B = 0.9;
-% 
-% % 库伦摩擦
-% L(1).Tc = 0.9; L(2).Tc = 0.9; L(3).Tc = 0.9;
-% L(4).Tc = 0.9; L(5).Tc = 0.9; L(6).Tc = 0.9;
 
 % 根据连杆信息构建机器人
 robot=SerialLink(L,'name','zme');
@@ -198,7 +175,7 @@ E1 = rbt_baseQR.permutationMatrix(:, 1:rbt_baseQR.numberOfBaseParameters);
 
 % 2. 优化变量边界设置 (lb, ub)
 % 建议：傅里叶系数的上下界不要设得太大，否则很难收敛
-coeff_limit = 0.7; 
+coeff_limit = 0.5; 
 
 lb = []; ub = [];
 x0_central = zeros(nvars, 1); % 准备一个“中心初始点”
@@ -250,7 +227,7 @@ ms.Display = 'iter';    % 显示全局搜索进度
 
 % 设定尝试的起点数量
 % 20-50 次通常足够。它会随机生成 20 个初始点，加上我们给的 x0_central
-num_start_points = 20; 
+num_start_points = 50; 
 
 fprintf('开始 MultiStart 全局优化 (共 %d 个起点)...\n', num_start_points + 1);
 t_start = tic;
@@ -331,9 +308,9 @@ for i=1:size(q,1)
     % xsj = zeros(6, 1);%暂时不加噪声
     TAU0(i, :)=tau_dyn;
 end
-xsj = 0.4*randn(size(TAU0));
-TAU = TAU0 + xsj;
-% TAU_filt = TAU;
+% xsj = 0.4*randn(size(TAU0));
+% TAU = TAU0 + xsj;
+ TAU_filt = TAU0;
 % fs = size(TAU,1);
 % fc = 30;      % 建议：截止频率通常设低一点(10-20Hz)，具体视机器人动态而定
 % order = 4;
@@ -345,7 +322,7 @@ TAU = TAU0 + xsj;
 % for i=1:numb_link
 %     TAU_filt(:,i) = filtfilt(bb_filt, aa_filt, TAU(:,i));
 % end
-TAU_filt =torque_denoise_wav(TAU);
+% TAU_filt =torque_denoise_wav(TAU);
 % 注意：对 q, qd, qdd 最好也进行同样的滤波处理，保证相位一致性
 % (假设你的 q, qd, qdd 是从编码器差分得来的，这里省略该步骤，实际建议加上)
 
@@ -362,7 +339,7 @@ RTAU = zeros(num_samples * numb_link, 1);
 fprintf('正在构建回归矩阵...\n');
 for i=1:num_samples
     % Y_observation 返回的是 [numb_link x num_standard_params]
-    Y_temp = Y_observation(robot, q(i,:), qd(i,:), qdd(i,:)); 
+    Y_temp = Y_observation(robot, q(i,:), qd(i,:), qdd(i,:),[],100); 
     
     % 映射到最小参数集
     row_start = (i-1)*numb_link + 1;
@@ -376,63 +353,20 @@ end
 fprintf('正在执行最小二乘法(LS)...\n');
 PA_LS = (HG' * HG) \ (HG' * RTAU); % 推荐用左除 \ 代替 pinv，速度更快且精度更高
 
-%% 方法2：带约束的非线性优化辨识 (lsqnonlin)
-fprintf('正在执行优化辨识...\n');
-
-% 1. 设置初值
-x0 = PA_LS; 
-
-% 2. 设置参数上下限 (约束)
-% 注意：对于“组合基础参数”(Base Parameters)，物理意义是混合的，
-% 通常不能简单限制为 >0。只有独立的摩擦系数通常在基础参数集中保持独立。
-% 我们先设置无约束，随后你可以根据 E1 的结构手动锁定摩擦项。
-lb = -inf(size(x0));
-ub = inf(size(x0));
-
-% --- 进阶：如果知道最后几个参数是摩擦系数，可以强制它们 > 0 ---
-% 假设 QR 分解未打乱摩擦系数的顺序，且它们位于参数列表末尾
-% (具体需要查看 rbt_baseQR.permutationMatrix 确认)
-% 这是一个示例，假设最后 2*numb_link 个参数是摩擦：
-% num_fric = 2 * numb_link;
-% lb(end-num_fric+1:end) = 0; % 摩擦系数必须非负
-
-% 3. 配置优化选项
-options = optimoptions('lsqnonlin', ...
-    'Algorithm', 'trust-region-reflective', ...
-    'Display', 'iter', ...
-    'MaxIterations', 100, ...
-    'StepTolerance', 1e-6, ...
-    'FunctionTolerance', 1e-6);
-
-% 4. 定义加权矩阵 (可选：WLS)
-% 降低大噪音数据或大力矩关节的权重影响
-% weight_vec = 1 ./ (std(TAU_filt) + 1e-6); % 按关节标准差加权
-% W_matrix = kron(ones(num_samples, 1), weight_vec'); 
-% W_vector = W_matrix(:);
-
-% 5. 执行优化
-% 目标函数：minimize || HG*x - RTAU ||^2
-[PA_Opt, resnorm, residual, exitflag] = lsqnonlin(...
-    @(x) (HG * x - RTAU), ... % 如果加权： @(x) W_vector .* (HG * x - RTAU)
-    x0, lb, ub, options);
-
 %% 结果验证与绘图
 % 计算残差
 tau_pred_LS = HG * PA_LS;
-tau_pred_Opt = HG * PA_Opt;
 
 % 重塑为 [样本数 x 关节数] 以便绘图
 TAU_pred_LS_reshaped = reshape(tau_pred_LS, [numb_link, num_samples])';
-TAU_pred_Opt_reshaped = reshape(tau_pred_Opt, [numb_link, num_samples])';
 
 % 计算 RMS 误差
 rms_LS = sqrt(mean((TAU_filt - TAU_pred_LS_reshaped).^2));
-rms_Opt = sqrt(mean((TAU_filt - TAU_pred_Opt_reshaped).^2));
 
 fprintf('\n辨识结果对比 (RMSE):\n');
-fprintf('关节 \t 最小二乘(LS) \t 优化算法(Opt)\n');
+fprintf('关节 \t 最小二乘(LS)\n');
 for i = 1:numb_link
-    fprintf('%d \t %.4f \t\t %.4f\n', i, rms_LS(i), rms_Opt(i));
+    fprintf('%d \t %.4f \t \n', i, rms_LS(i));
 end
 
 % 绘图对比 (以关节1为例)

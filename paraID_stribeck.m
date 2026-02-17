@@ -37,13 +37,27 @@ traj_dataqdd = [t_all', qdd_all];
 
 %%
 %% 建立机器人DH参数，初始姿态为竖直
-L(1)=Link('d',0.00,'a',0.00,'alpha', 0 ,'offset',0  ,'modified');
-L(2)=Link('d',0.00,'a',0.175,'alpha', -pi/2  ,'offset',-pi/2   ,'modified');
-L(3)=Link('d',0.00,'a',0.9,'alpha', 0 ,'offset',0 ,'modified');
-L(4)=Link('d',0.96,'a',0.175,'alpha', -pi/2 ,'offset',0    ,'modified');
-L(5)=Link('d',0.00,'a',0.00,'alpha', pi/2,'offset',-pi    ,'modified');
-L(6)=Link('d',0.135,'a',0.00,'alpha', pi/2    ,'offset',0   ,'modified');
-robot=SerialLink(L,'name','zme');
+% L(1)=Link('d',0.00,'a',0.00,'alpha', 0 ,'offset',0  ,'modified');
+% L(2)=Link('d',0.00,'a',0.175,'alpha', -pi/2  ,'offset',-pi/2   ,'modified');
+% L(3)=Link('d',0.00,'a',0.9,'alpha', 0 ,'offset',0 ,'modified');
+% L(4)=Link('d',0.96,'a',0.175,'alpha', -pi/2 ,'offset',0    ,'modified');
+% L(5)=Link('d',0.00,'a',0.00,'alpha', pi/2,'offset',-pi    ,'modified');
+% L(6)=Link('d',0.135,'a',0.00,'alpha', pi/2    ,'offset',0   ,'modified');
+% robot=SerialLink(L,'name','zme');
+L(1)=Link('d',0.445,'a',0.000,  'alpha', 0 ,      'offset',0  ,'modified');
+L(2)=Link('d',0.00,'a',0.150,   'alpha', -pi/2  , 'offset',-pi/2   ,'modified');
+L(3)=Link('d',0.00,'a',-0.7,    'alpha', 0 ,      'offset',0 ,'modified');
+L(4)=Link('d',0.795,'a',-0.115, 'alpha', pi/2 ,  'offset',0    ,'modified');
+L(5)=Link('d',0.00,'a',0.00,    'alpha', -pi/2,    'offset',-pi    ,'modified');
+L(6)=Link('d',0.85,'a',0.00,    'alpha', pi/2,    'offset',0   ,'modified');
+L(1).qlim = deg2rad([-180, 180]);
+L(2).qlim = deg2rad([-95, 155]); 
+L(3).qlim = deg2rad([-180, 75]);
+L(4).qlim = deg2rad([-400, 400]);
+L(5).qlim = deg2rad([-120, 120]);
+L(6).qlim = deg2rad([-400, 400]);
+robot=SerialLink(L,'name','jgBot');
+
 robot.gravity = [0; 0; 9.80665];
 %%
 E1 = rbt_baseQR.permutationMatrix(:,1:rbt_baseQR.numberOfBaseParameters);
